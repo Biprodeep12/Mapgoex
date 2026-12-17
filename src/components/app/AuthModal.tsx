@@ -98,7 +98,7 @@ export function AuthModal() {
         <p className="mt-1 text-sm text-ink-500">Book tickets, keep them in one place and review the routes you ride.</p>
 
         <form onSubmit={submit} className="mt-5">
-          <div className="overflow-hidden rounded-lg border-2 border-ink-200 focus-within:border-ink-900 [&>input]:h-14 [&>input]:w-full [&>input]:px-4 [&>input]:text-[15px] [&>input]:text-ink-900 [&>input]:outline-none [&>input:focus]:bg-ink-50 [&>input]:placeholder:text-ink-500">
+          <div className="overflow-hidden rounded-lg border-2 border-ink-200 focus-within:border-brand-600 [&>input]:h-14 [&>input]:w-full [&>input]:px-4 [&>input]:text-[15px] [&>input]:text-ink-900 [&>input]:outline-none [&>input:focus]:bg-ink-50 [&>input]:placeholder:text-ink-500">
             {mode === "register" && (
               <input type="text" required autoComplete="name" placeholder="Your name" aria-label="Your name" value={name} onChange={(e) => setName(e.target.value)} className="focus-bare border-b-2 border-ink-200" />
             )}

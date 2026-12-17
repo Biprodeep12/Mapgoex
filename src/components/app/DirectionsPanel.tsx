@@ -99,7 +99,7 @@ export function DirectionsPanel() {
             <button onClick={closeDirections} aria-label="Close directions" className="icon-btn h-9 w-9 text-ink-900"><ChevronLeft className="h-5 w-5" /></button>
             <h2 className="text-[26px] font-display font-bold text-ink-900">Plan a trip</h2>
           </div>
-          <div className="relative overflow-hidden rounded-lg border-2 border-ink-200 focus-within:border-ink-900">
+          <div className="relative overflow-hidden rounded-lg border-2 border-ink-200 focus-within:border-brand-600">
             {input("from", dirFrom, fromRef)}
             <div className="h-0.5 bg-ink-200" />
             {input("to", dirTo, toRef)}

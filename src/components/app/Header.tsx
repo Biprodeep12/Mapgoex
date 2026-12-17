@@ -72,7 +72,7 @@ export function Header() {
     <header className="pointer-events-none fixed inset-x-3 top-3 z-30 md:pointer-events-auto md:inset-x-0 md:top-0 md:flex md:h-[88px] md:items-center md:bg-canvas md:px-6 lg:px-8">
       <button onClick={goHome} className="hidden shrink-0 items-center gap-2 md:flex md:w-[220px]" aria-label="MapGeox home">
         <Image src="/logo.svg" width={34} height={34} alt="" priority />
-        <span className="text-[22px] font-display font-bold text-brand-600">mapgeox</span>
+        <span className="font-display text-[26px] font-bold leading-none tracking-[-0.01em] text-brand-600">mapgeox</span>
       </button>
 
       <div ref={searchRef} className="pointer-events-auto relative md:mx-auto md:w-full md:max-w-[560px]">

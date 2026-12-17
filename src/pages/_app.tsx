@@ -51,7 +51,14 @@ export default function App({ Component, pageProps }: AppProps) {
         <meta name="theme-color" content="#2553e8" />
         <link rel="icon" type="image/svg+xml" href="/logo.svg" />
       </Head>
-      <div className={`${text.variable} ${display.variable} h-full font-sans`}>
+      {/* The theme reads these on :root, so the font variables must live there too. */}
+      <style jsx global>{`
+        :root {
+          --font-text: ${text.style.fontFamily};
+          --font-display-face: ${display.style.fontFamily};
+        }
+      `}</style>
+      <div className="h-full font-sans">
         <UIProvider>
           <AuthProvider>
             <LiveBusProvider>

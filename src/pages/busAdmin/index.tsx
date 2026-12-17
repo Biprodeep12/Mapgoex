@@ -41,7 +41,7 @@ export default function BusAdmin() {
         <div className="sticky top-0 z-10 flex h-20 items-center justify-between bg-canvas/90 px-4 backdrop-blur sm:px-10">
           <Link href="/" className="flex items-center gap-2" aria-label="MapGeox home">
             <Image src="/logo.svg" width={34} height={34} alt="" />
-            <span className="text-[22px] font-display font-bold text-brand-600">mapgeox</span>
+            <span className="font-display text-[26px] font-bold leading-none tracking-[-0.01em] text-brand-600">mapgeox</span>
           </Link>
           <Link href="/" className="rounded-full px-4 py-2.5 text-sm font-semibold text-ink-900 hover:bg-ink-100">Back to the map</Link>
         </div>

@@ -56,9 +56,12 @@ button:disabled {
   cursor: not-allowed;
 }
 
-:focus-visible {
-  outline: 2px solid var(--color-ink-900);
-  outline-offset: 2px;
+/* In the base layer so a component can turn it off with outline-none. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 2px;
+  }
 }
 
 /* Fields that sit inside a rounded shell show focus on the shell, not as a box around the text. */
@@ -159,8 +162,8 @@ button:disabled {
   }
   &:focus {
     outline: none;
-    border-color: var(--color-ink-900);
-    box-shadow: 0 0 0 1px var(--color-ink-900);
+    border-color: var(--color-brand-600);
+    box-shadow: 0 0 0 3px var(--color-brand-100);
   }
 }
 

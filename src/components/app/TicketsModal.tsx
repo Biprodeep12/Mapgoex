@@ -4,10 +4,12 @@ import { useAuth } from "@/context/userContext";
 import { useMapContext } from "@/context/MapContext";
 import { useUI } from "@/context/UIContext";
 import { Modal } from "@/components/ui/Modal";
+import { Dropdown, DropdownOption } from "@/components/ui/Dropdown";
 import { api } from "@/lib/api";
 import { FARE, farePerTicket } from "@/lib/fare";
 import { isTicketExpired } from "@/lib/format";
 import type { TicketItem } from "@/types/bus";
+import { RouteBadge } from "./RouteBadge";
 import { TicketCard } from "./TicketCard";
 
 export function TicketsModal() {
@@ -25,6 +27,16 @@ export function TicketsModal() {
   const ready = !!route && fromIndex >= 0 && toIndex >= 0 && fromIndex !== toIndex;
   const each = ready ? farePerTicket(Math.abs(toIndex - fromIndex)) : 0;
   const total = each * draft.count;
+
+  // Stops in ride order; the stop picked on the other side can't be picked again.
+  const stopOptions = (otherId: string): DropdownOption[] =>
+    stops.map((stop, i) => ({
+      value: stop.stopId,
+      label: stop.name,
+      detail: i === 0 ? "First stop" : i === stops.length - 1 ? "Last stop" : undefined,
+      disabled: stop.stopId === otherId,
+      lead: <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-ink-100 text-xs font-semibold tabular-nums text-ink-600">{i + 1}</span>,
+    }));
 
   if (!ticketsTab) return null;
 
@@ -105,29 +117,41 @@ export function TicketsModal() {
           <p className="py-6 text-center text-sm text-ink-500">Bus routes are still loading. Try again in a moment.</p>
         ) : (
           <>
-            <div className="overflow-hidden rounded-lg border-2 border-ink-200 focus-within:border-ink-900">
-              <label className="block px-4 py-2.5">
-                <span className="block text-xs font-semibold text-ink-500">Route</span>
-                <select value={route?.Route ?? ""} onChange={(e) => setDraft({ routeId: e.target.value, fromStopId: "", toStopId: "" })} className="w-full bg-transparent text-sm text-ink-900 outline-none">
-                  {!route && <option value="">Choose a route</option>}
-                  {routes.map((r) => <option key={r.Route} value={r.Route}>{r.Route} · {r.startPoint.name} to {r.endPoint.name}</option>)}
-                </select>
-              </label>
+            <div className="rounded-lg border-2 border-ink-200 transition-colors focus-within:border-brand-600 has-[[aria-expanded=true]]:border-brand-600">
+              <Dropdown
+                label="Route"
+                placeholder="Choose a route"
+                value={route?.Route ?? ""}
+                onChange={(id) => setDraft({ routeId: id, fromStopId: "", toStopId: "" })}
+                options={routes.map((r) => ({
+                  value: r.Route,
+                  label: `${r.startPoint.name} → ${r.endPoint.name}`,
+                  detail: `${r.busStops.length} stops`,
+                  lead: <RouteBadge id={r.Route} size="xs" />,
+                }))}
+                className="rounded-t-md"
+              />
               <div className="grid grid-cols-2 border-t-2 border-ink-200">
-                <label className="block min-w-0 px-4 py-2.5">
-                  <span className="block text-xs font-semibold text-ink-500">From</span>
-                  <select value={draft.fromStopId} disabled={!route} onChange={(e) => setDraft({ routeId: route?.Route ?? "", fromStopId: e.target.value })} className="w-full truncate bg-transparent text-sm text-ink-900 outline-none">
-                    <option value="">Boarding stop</option>
-                    {stops.map((s) => <option key={s.stopId} value={s.stopId} disabled={s.stopId === draft.toStopId}>{s.name}</option>)}
-                  </select>
-                </label>
-                <label className="block min-w-0 border-l-2 border-ink-200 px-4 py-2.5">
-                  <span className="block text-xs font-semibold text-ink-500">To</span>
-                  <select value={draft.toStopId} disabled={!route} onChange={(e) => setDraft({ routeId: route?.Route ?? "", toStopId: e.target.value })} className="w-full truncate bg-transparent text-sm text-ink-900 outline-none">
-                    <option value="">Getting off at</option>
-                    {stops.map((s) => <option key={s.stopId} value={s.stopId} disabled={s.stopId === draft.fromStopId}>{s.name}</option>)}
-                  </select>
-                </label>
+                <Dropdown
+                  label="From"
+                  placeholder="Boarding stop"
+                  value={draft.fromStopId}
+                  disabled={!route}
+                  onChange={(id) => setDraft({ routeId: route?.Route ?? "", fromStopId: id })}
+                  options={stopOptions(draft.toStopId)}
+                  className="rounded-bl-md"
+                />
+                <div className="min-w-0 border-l-2 border-ink-200">
+                  <Dropdown
+                    label="To"
+                    placeholder="Getting off at"
+                    value={draft.toStopId}
+                    disabled={!route}
+                    onChange={(id) => setDraft({ routeId: route?.Route ?? "", toStopId: id })}
+                    options={stopOptions(draft.fromStopId)}
+                    className="rounded-br-md"
+                  />
+                </div>
               </div>
             </div>
 
