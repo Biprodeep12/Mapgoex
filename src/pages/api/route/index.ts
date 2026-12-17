@@ -1,35 +1,38 @@
-import type { NextApiRequest, NextApiResponse } from 'next';
-import axios from 'axios';
+import type { NextApiRequest, NextApiResponse } from "next";
+import { getBusLine, getDirections } from "@/lib/routing";
+import type { Directions, LngLat, TravelProfile } from "@/types/bus";
 
-export default async function handler(
-  req: NextApiRequest,
-  res: NextApiResponse
-) {
-  if (req.method !== 'POST') {
-    return res.status(405).json({ error: 'Method not allowed' });
+const PROFILES: TravelProfile[] = ["driving-car", "foot-walking"];
+
+function isLngLat(value: unknown): value is LngLat {
+  return (
+    Array.isArray(value) &&
+    value.length === 2 &&
+    value.every((n) => typeof n === "number" && Number.isFinite(n)) &&
+    Math.abs(value[0]) <= 180 &&
+    Math.abs(value[1]) <= 90
+  );
+}
+
+export default async function handler(req: NextApiRequest, res: NextApiResponse<Directions | { error: string }>) {
+  if (req.method !== "POST") {
+    res.setHeader("Allow", "POST");
+    return res.status(405).json({ error: "Method not allowed" });
+  }
+
+  // busLine: the coordinates are a route's stops in order, and the answer is the road the bus takes.
+  const { coordinates, profile = "driving-car", busLine = false } = req.body ?? {};
+  if (!Array.isArray(coordinates) || coordinates.length < 2 || coordinates.length > 50 || !coordinates.every(isLngLat)) {
+    return res.status(400).json({ error: "coordinates must be 2 to 50 [lng, lat] pairs" });
+  }
+  if (!PROFILES.includes(profile)) {
+    return res.status(400).json({ error: "Unknown travel profile" });
   }
 
   try {
-    const { coordinates } = req.body;
-
-    if (!coordinates || !Array.isArray(coordinates) || coordinates.length !== 2) {
-      return res.status(400).json({ error: 'Invalid coordinates' });
-    }
-
-    const response = await axios.post(
-      'https://api.openrouteservice.org/v2/directions/driving-car/geojson',
-      { coordinates },
-      {
-        headers: {
-          Authorization: 'eyJvcmciOiI1YjNjZTM1OTc4NTExMTAwMDFjZjYyNDgiLCJpZCI6IjczZGM4NTFmMDVkOTRiOTRhNzFmNTBlMmRhODI0OThhIiwiaCI6Im11cm11cjY0In0=',
-          'Content-Type': 'application/json',
-        },
-      }
-    );
-
-    return res.status(200).json(response.data);
+    return res.status(200).json(busLine ? await getBusLine(coordinates) : await getDirections(coordinates, profile));
   } catch (error) {
-    console.error('Error fetching route:', error);
-    return res.status(500).json({ error: `Internal server error: ${error}` });
+    console.error("Route lookup failed:", error);
+    return res.status(502).json({ error: "Could not find a route right now. Please try again." });
   }
 }

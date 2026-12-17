@@ -1,34 +1,13 @@
-self.addEventListener('install', (event) => {
-  console.log('[Service Worker] Installed');
-  self.skipWaiting(); 
+// Minimal service worker: makes the app installable and shows push notifications.
+self.addEventListener("install", () => self.skipWaiting());
+self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));
+
+self.addEventListener("push", (event) => {
+  const body = event.data ? event.data.text() : "";
+  event.waitUntil(self.registration.showNotification("MapGeox", { body, icon: "/logo.svg" }));
 });
 
-self.addEventListener('activate', (event) => {
-  console.log('[Service Worker] Activated');
-});
-
-self.addEventListener('fetch', (event) => {
-  console.log('[Service Worker] Fetching:', event.request.url);
-});
-
-self.addEventListener('push', (event) => {
-  const data = event.data ? event.data.text() : 'No payload';
-  console.log('[Service Worker] Push received:', data);
-
-  const options = {
-    body: data,
-    icon: '/icon.png',
-    badge: '/badge.png',
-  };
-
-  event.waitUntil(
-    self.registration.showNotification('New Notification', options)
-  );
-});
-
-self.addEventListener('notificationclick', (event) => {
+self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  event.waitUntil(
-    clients.openWindow('/') 
-  );
+  event.waitUntil(self.clients.openWindow("/"));
 });

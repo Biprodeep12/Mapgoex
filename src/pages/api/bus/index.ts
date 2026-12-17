@@ -1,18 +1,20 @@
-import type { NextApiRequest, NextApiResponse } from 'next';
-import { connectToDatabase } from '@/utils/mongodb'; 
-import BusRouteInfoModel from '@/models/busRouteInfo';
-import { BusData } from '@/types/bus';
+import type { NextApiRequest, NextApiResponse } from "next";
+import { connectToDatabase } from "@/utils/mongodb";
+import BusRouteInfoModel from "@/models/busRouteInfo";
+import { BusData } from "@/types/bus";
 
-export default async function handler(
-  req: NextApiRequest,
-  res: NextApiResponse<BusData[] | { error: string }>
-) {
-  await connectToDatabase();
-
+export default async function handler(req: NextApiRequest, res: NextApiResponse<BusData[] | { error: string }>) {
+  if (req.method !== "GET") {
+    res.setHeader("Allow", "GET");
+    return res.status(405).json({ error: "Method not allowed" });
+  }
   try {
-    const routes = await BusRouteInfoModel.find().lean();
-    return res.status(200).json(routes);
+    await connectToDatabase();
+    const routes = await BusRouteInfoModel.find({}, { _id: 0, __v: 0, "busStops._id": 0 }).sort({ Route: 1 }).lean();
+    res.setHeader("Cache-Control", "s-maxage=300, stale-while-revalidate=3600");
+    return res.status(200).json(routes as BusData[]);
   } catch (error) {
-    return res.status(500).json({ error: `Internal server error: ${error}` });
+    console.error("Could not load routes:", error);
+    return res.status(500).json({ error: "Could not load bus routes." });
   }
 }

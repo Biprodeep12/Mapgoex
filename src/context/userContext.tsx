@@ -1,68 +1,64 @@
-import { createContext, useContext, useEffect, useState } from 'react';
-import { auth } from '@/firebase/firebase';
-import { onAuthStateChanged, User } from 'firebase/auth';
-import { ITicketItem } from '@/models/ticketInfo';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { onAuthStateChanged, User } from "firebase/auth";
+import { auth } from "@/firebase/firebase";
+import { api } from "@/lib/api";
+import type { TicketItem } from "@/types/bus";
 
 interface AuthContextType {
   user: User | null;
-  liveTickets: boolean;
-  setLiveTickets: React.Dispatch<React.SetStateAction<boolean>>;
-  ticketHistory: boolean;
-  setTicketHistory: React.Dispatch<React.SetStateAction<boolean>>;
-  books: ITicketItem[];
-  setBooks: React.Dispatch<React.SetStateAction<ITicketItem[]>>;
-  fetchTickets: () => Promise<void>;
+  /** False until Firebase has told us whether someone is signed in. */
+  authReady: boolean;
+  tickets: TicketItem[];
+  ticketsLoading: boolean;
+  ticketsError: string;
+  loadTickets: () => Promise<void>;
+  addTicket: (ticket: TicketItem) => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
-  const [liveTickets, setLiveTickets] = useState(false)
-  const [ticketHistory, setTicketHistory] = useState(false);
-  const [books, setBooks] = useState<ITicketItem[]>([]);
+  const [authReady, setAuthReady] = useState(false);
+  const [tickets, setTickets] = useState<TicketItem[]>([]);
+  const [ticketsLoading, setTicketsLoading] = useState(false);
+  const [ticketsError, setTicketsError] = useState("");
 
-  const fetchTickets = async() => {
-    setLiveTickets(true);
+  const loadTickets = useCallback(async () => {
+    if (!auth.currentUser) return;
+    setTicketsLoading(true);
+    setTicketsError("");
     try {
-      const res = await fetch(`/api/book/${user?.uid}`);
-      const data = await res.json();
-      setBooks(data.reverse())
-    } catch {
-      setBooks([])
+      setTickets(await api<TicketItem[]>("/api/tickets", { authed: true }));
+    } catch (error) {
+      setTicketsError((error as Error).message);
     } finally {
-      setLiveTickets(false)
+      setTicketsLoading(false);
     }
-  }
-
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      setUser(currentUser);
-    });
-
-    return () => unsubscribe();
   }, []);
 
-  return (
-    <AuthContext.Provider 
-      value={{ 
-        user, 
-        liveTickets, 
-        setLiveTickets,
-        ticketHistory, 
-        setTicketHistory,
-        books, 
-        setBooks,
-        fetchTickets 
-      }}
-    >
-      {children}
-    </AuthContext.Provider>
+  const addTicket = useCallback((ticket: TicketItem) => setTickets((list) => [ticket, ...list]), []);
+
+  useEffect(() => {
+    return onAuthStateChanged(auth, (current) => {
+      setUser(current);
+      setAuthReady(true);
+      setTickets([]);
+      setTicketsError("");
+      if (current) void loadTickets();
+    });
+  }, [loadTickets]);
+
+  const value = useMemo(
+    () => ({ user, authReady, tickets, ticketsLoading, ticketsError, loadTickets, addTicket }),
+    [user, authReady, tickets, ticketsLoading, ticketsError, loadTickets, addTicket],
   );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };
 
 export const useAuth = () => {
   const context = useContext(AuthContext);
-  if (!context) throw new Error('useAuth must be used within an AuthProvider');
+  if (!context) throw new Error("useAuth must be used within an AuthProvider");
   return context;
 };

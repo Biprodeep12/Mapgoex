@@ -1,6 +1,6 @@
 import { getApp, getApps, initializeApp } from "firebase/app";
 import { getFirestore } from "firebase/firestore";
-import { getAuth } from "firebase/auth";
+import { connectAuthEmulator, getAuth } from "firebase/auth";
 import { getStorage } from "firebase/storage";
 
 const firebaseConfig = {
@@ -18,3 +18,9 @@ const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 export const storage = getStorage(app);
 export const db = getFirestore(app);
 export const auth = getAuth(app);
+
+// Local testing only: point sign-in at a Firebase Auth emulator instead of the real project.
+const emulator = process.env.NEXT_PUBLIC_AUTH_EMULATOR_URL;
+if (emulator && process.env.NODE_ENV !== "production" && !(auth as { emulatorConfig?: unknown }).emulatorConfig) {
+  connectAuthEmulator(auth, emulator, { disableWarnings: true });
+}

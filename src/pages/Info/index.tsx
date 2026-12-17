@@ -1,11 +1,11 @@
-import Langhuh from "@/components/Langhuh"
+import { useUI } from "@/context/UIContext"
+import Link from "next/link"
 import { MapPin, Zap, Ticket, Star, Lightbulb, Globe, Github, Linkedin, Instagram, Languages, ArrowRight } from "lucide-react"
 import Head from "next/head"
 import Image from "next/image"
-import { useState } from "react"
 
 const AboutPage = () => {
-  const [langTheme, setLangTheme] = useState(false);
+  const { setLanguageOpen } = useUI();
   const features = [
     {
       icon: MapPin,
@@ -46,7 +46,7 @@ const AboutPage = () => {
       icon: Globe,
       title: "Multilingual Support",
       description:
-        "Access our platform in multiple languages, ensuring everyone can navigate and use MapGoex comfortably.",
+        "Access our platform in multiple languages, ensuring everyone can navigate and use MapGeox comfortably.",
       image: "/lang.png",
     },
   ]
@@ -99,20 +99,18 @@ const AboutPage = () => {
       <link rel="icon" type="image/svg+xml" href="/logo.svg" />
     </Head>
     <main className="min-h-screen bg-white text-gray-900">
-      <Langhuh setLangTheme={setLangTheme} langTheme={langTheme}/>
-      
-      <button onClick={()=>setLangTheme(true)} className="absolute cursor-pointer top-5 right-5 rounded-full p-2 bg-blue-500 hover:bg-blue-600">
-        <Languages className="text-white"/>
+      <button onClick={()=>setLanguageOpen(true)} aria-label="Change language" className="absolute cursor-pointer top-5 right-5 flex h-11 w-11 items-center justify-center rounded-full bg-blue-500 shadow-md transition-colors hover:bg-blue-600">
+        <Languages className="h-5 w-5 text-white"/>
       </button>
 
       <section className="w-full py-20 px-4 sm:py-32 bg-blue-400 text-white">
         <div className="max-w-5xl mx-auto">
-          <h1 className="text-balance text-4xl sm:text-5xl lg:text-6xl font-bold mb-6 leading-tight">About MapGoex</h1>
+          <h1 className="text-balance text-4xl sm:text-5xl lg:text-6xl font-bold mb-6 leading-tight">About MapGeox</h1>
           <div className="text-lg sm:text-xl max-w-2xl leading-relaxed flex flex-row items-center gap-2">
             Smart Bus Tracking & Routing Platform
-            <button onClick={()=>window.location.href="/"} className="rounded-full p-2 shadow-2xl hover:bg-blue-500 cursor-pointer">
+            <Link href="/" aria-label="Open the map" className="rounded-full p-2 shadow-2xl transition-colors hover:bg-blue-500 cursor-pointer">
               <ArrowRight/>
-            </button>
+            </Link>
           </div>
         </div>
       </section>
@@ -123,7 +121,7 @@ const AboutPage = () => {
             <div>
               <h2 className="text-3xl sm:text-4xl font-bold mb-6">Our Mission</h2>
               <p className="text-gray-600 mb-5 leading-relaxed text-lg">
-                MapGoex is dedicated to revolutionizing public transportation by providing real-time bus tracking,
+                MapGeox is dedicated to revolutionizing public transportation by providing real-time bus tracking,
                 intelligent routing, and seamless ticketing solutions. We make commuting easier, safer, and more
                 transparent for everyone.
               </p>
@@ -141,6 +139,7 @@ const AboutPage = () => {
 
       <section className="w-full max-w-[850px] h-[500px] max-[500px]:h-[300px] mx-auto pt-16 px-4 sm:pt-20">
         <iframe 
+          className="rounded-xl shadow-lg"
           width="100%"
           height="100%"
           src="https://www.youtube.com/embed/azR8MX9cOQY" 
@@ -163,7 +162,7 @@ const AboutPage = () => {
               const Icon = feature.icon
               return (
                 <div key={idx} className="flex flex-col">
-                  <div className="bg-gray-100 rounded-lg h-65 mb-5 flex items-center justify-center overflow-hidden relative">
+                  <div className="bg-gray-100 rounded-xl h-65 mb-5 flex items-center justify-center overflow-hidden relative">
                     <Image
                       src={feature.image || "/placeholder.svg"}
                       alt={feature.title}
@@ -259,11 +258,11 @@ const AboutPage = () => {
         <div className="max-w-4xl mx-auto text-center">
           <h2 className="text-3xl sm:text-4xl font-bold mb-6">Ready to Transform Your Commute?</h2>
           <p className="text-lg text-gray-600 mb-8 max-w-2xl mx-auto leading-relaxed">
-            Join thousands of commuters who are already using MapGoex for smarter, faster journeys.
+            Join thousands of commuters who are already using MapGeox for smarter, faster journeys.
           </p>
-          <button onClick={()=>window.location.href="/"} className="bg-blue-500 cursor-pointer text-white px-8 py-3 rounded font-semibold hover:bg-blue-600 transition-colors">
+          <Link href="/" className="inline-block bg-blue-500 cursor-pointer text-white px-8 py-3 rounded-lg font-semibold shadow-sm hover:bg-blue-600 transition-colors">
             Get Started Today
-          </button>
+          </Link>
         </div>
       </section>
       <footer className="w-full py-2 px-2 flex justify-center">
@@ -271,13 +270,13 @@ const AboutPage = () => {
           Made by
           <span className="font-bold">@Biprodeep Bose</span>
           <div className="flex flex-row items-center gap-3 max-[400px]:justify-evenly max-[400px]:w-full">
-            <a href="https://github.com/Biprodeep12">
+            <a href="https://github.com/Biprodeep12" aria-label="GitHub" target="_blank" rel="noreferrer">
               <Github className="hover:text-blue-500"/>
             </a>
-            <a href="https://www.linkedin.com/in/biprodeep-bose-3b47862ba/">
+            <a href="https://www.linkedin.com/in/biprodeep-bose-3b47862ba/" aria-label="LinkedIn" target="_blank" rel="noreferrer">
               <Linkedin className="hover:text-blue-500"/>
             </a>
-            <a href="https://www.instagram.com/bosebd/">
+            <a href="https://www.instagram.com/bosebd/" aria-label="Instagram" target="_blank" rel="noreferrer">
               <Instagram className="hover:text-blue-500"/>
             </a>
           </div>

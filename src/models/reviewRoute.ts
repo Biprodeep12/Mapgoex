@@ -15,7 +15,7 @@ export interface ReviewRouteDocument extends Document {
 
 const ReviewSchema = new Schema<Review>(
   {
-    userImage: { type: String, required: true },
+    userImage: { type: String, default: "" },
     userName: { type: String, required: true },
     time: { type: String, required: true },
     rating: { type: Number, required: true },

@@ -1,11 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
   reactStrictMode: true,
-  images: {
-    domains: ['lh3.googleusercontent.com',"media.tenor.com"], 
-  },
+  // Lets a second copy (for example a test run) build beside the normal one.
+  distDir: process.env.NEXT_DIST_DIR || ".next",
 };
 
 export default nextConfig;
